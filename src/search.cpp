@@ -354,11 +354,12 @@ int Search::pvSearch(Board &b, ThreadData &td, int depth, int alpha, int beta, b
     uint64_t posKey = b.state.posKey;
     bool ttRet = false;
     MOVE ttMove = NO_MOVE;
-    bool hashed = hasSingMove? false : TT::probeTT(posKey, hashedBoard, depth, ttRet, ttMove, alpha, beta, ply);
+    bool hashed = TT::probeTT(posKey, hashedBoard, depth, ttRet, ttMove, alpha, beta, ply);
+    ttMove = hasSingMove? NO_MOVE : ttMove;
     uint8_t TTFlag = TT::getFlagsFromTT(hashedBoard.flagsAndAge);
     bool ttHit = hashed && TTFlag != NO_BOUND;
 
-    if (ttRet && !isPv) {
+    if (ttRet && !isPv && !hasSingMove) {
         return hashedBoard.score;
     }
 
@@ -581,7 +582,6 @@ int Search::pvSearch(Board &b, ThreadData &td, int depth, int alpha, int beta, b
 
             td.searchStack[ply].singMove = move;
             score = pvSearch(b, td, depth / 2 - 1, singVal - 1, singVal, false, ply, cutNode);
-            td.searchStack[ply].singMove = NO_MOVE;
 
             if (score < singVal) {
                 isSingular = true;
@@ -596,6 +596,8 @@ int Search::pvSearch(Board &b, ThreadData &td, int depth, int alpha, int beta, b
                 }
             }
             else if (singVal >= beta) {
+                TT::saveTTSecondary(posKey, td.searchStack[ply].singMove);
+                td.searchStack[ply].singMove = NO_MOVE;
                 return singVal;
             }
             else if (depth >= 8 && TTFlag == LOWER_BOUND) {
@@ -609,6 +611,7 @@ int Search::pvSearch(Board &b, ThreadData &td, int depth, int alpha, int beta, b
                     extension = -1;
                 }
             }
+            td.searchStack[ply].singMove = NO_MOVE;
         }
 
         int newDepth = depth + extension; // Extend
@@ -667,6 +670,9 @@ int Search::pvSearch(Board &b, ThreadData &td, int depth, int alpha, int beta, b
                 bestMove = move;
                 alpha = score;
                 if (score >= beta) {
+                    if (hasSingMove) {
+                        td.searchStack[ply].singMove = move;
+                    }
                     break;
                 }
             }
