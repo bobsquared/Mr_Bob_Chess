@@ -19,6 +19,34 @@ namespace BITBOARD {
 
 
 
+    // Initialize White features
+    void InitWhiteFeatures(BoardState& bs, Accumulator<768, 768>& acc) {
+        acc.RefreshWhite();
+        for (int i = 0; i < 12; i++) {
+            uint64_t piece = bs.pieces[i];
+            while (piece) {
+                acc.AddWhite(i, bitScan(piece));
+                piece &= piece - 1;
+            }
+        }
+    }
+
+
+
+    // Initialize Black features
+    void InitBlackFeatures(BoardState& bs, Accumulator<768, 768>& acc) {
+        acc.RefreshBlack();
+        for (int i = 0; i < 12; i++) {
+            uint64_t piece = bs.pieces[i];
+            while (piece) {
+                acc.AddBlack(i, bitScan(piece));
+                piece &= piece - 1;
+            }
+        }
+    }
+
+
+
     // Initialize all black pawn attacks squares
     void InitBlackPawnAttacks() {
         for (int i = 0; i < 64; i++) {

@@ -107,6 +107,8 @@ namespace BITBOARD {
     // Initialization functions
     void InitBoard();
     void InitFeatures(BoardState& bs, Accumulator<768, 768>& acc);
+    void InitWhiteFeatures(BoardState& bs, Accumulator<768, 768>& acc);
+    void InitBlackFeatures(BoardState& bs, Accumulator<768, 768>& acc);
     void CopyAllBoard(const Board &bOrig, Board &bTarget);
     void reset(Board& b);
 

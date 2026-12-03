@@ -18,7 +18,7 @@
 #include "board/syzygy_probe.h"
 #include "incbin/incbin.h"
 
-INCBIN(bobBrain, "../nets/b_bobbrain_20_0.002269.nnue"); 
+INCBIN(bobBrain, "../nets/b_bobbrain_20_0.013386.nnue"); 
 
 
 void Bench(Board &b, Search &s) {

@@ -58,21 +58,31 @@ namespace EVAL {
         uint8_t w = model->getHalfKing(kingWhiteSquare);
         uint8_t bl = model->getHalfKing(kingBlackSquare);
 
-        if (b.acc.updateKingBucket(w, bl, kingWhiteSquare, kingBlackSquare)) {
-            BITBOARD::InitFeatures(board, b.acc);
+        if (b.acc.updateKingBucketWhite(w, kingWhiteSquare)) {
+            BITBOARD::InitWhiteFeatures(board, b.acc);
         }
 
-        int queenBit = ((board.pieceCount[8] + board.pieceCount[9]) > 0) << 4;
-        int bucket = (getPhaseEval(b) >> 4) | queenBit;
+        if (b.acc.updateKingBucketBlack(bl, kingBlackSquare)) {
+            BITBOARD::InitBlackFeatures(board, b.acc);
+        }
+
+        int pawnCount = board.pieceCount[0] + board.pieceCount[1];
+        int knightCount = board.pieceCount[2] + board.pieceCount[3];
+        int bishopCount = board.pieceCount[4] + board.pieceCount[5];
+        int rookCount = board.pieceCount[6] + board.pieceCount[7];
+        int queenCount = board.pieceCount[8] + board.pieceCount[9];
+
+        int queenBit = ((board.pieceCount[8] + board.pieceCount[9]) > 0) << 5;
+        int bucket = (pawnCount + knightCount + bishopCount + rookCount + queenCount) | queenBit;
 
         b.acc.Accumulate(model->getL1White(kingWhiteSquare), model->getL1Black(kingBlackSquare), false);
         int retm = model->evaluate(b.acc.getOutputVectorWhite(), b.acc.getOutputVectorBlack(), board.toMove, std::max(0, bucket));
 
-        const int m = 41  * (board.pieceCount[0] + board.pieceCount[1])
-                    + 218 * (board.pieceCount[2] + board.pieceCount[3])
-                    + 229 * (board.pieceCount[4] + board.pieceCount[5])
-                    + 331 * (board.pieceCount[6] + board.pieceCount[7])
-                    + 656 * (board.pieceCount[8] + board.pieceCount[9]);
+        const int m = 41  * pawnCount
+                    + 218 * knightCount
+                    + 229 * bishopCount
+                    + 331 * rookCount
+                    + 656 * queenCount;
 
         retm = retm * (14746 + m) / 16384;
         retm = std::clamp(retm, -MATE_VALUE_MAX + 1, MATE_VALUE_MAX - 1);

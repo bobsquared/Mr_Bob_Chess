@@ -20,30 +20,30 @@ private:
     static constexpr float scaleO = 625.0f;
 
     // Define the Layers, boolean argument indicates that the layer has gradients and is trainable
-    Layer::Linear<int16_t, 768, 768> l1[14];
+    Layer::Linear<int16_t, 768, 768> l1[16];
 
     CRelu<1536> relu = CRelu<1536>(false);
-    Layer::Linear<int8_t, 1536, 1> l2[8];
+    Layer::Linear<int8_t, 1536, 1> l2[12];
 
-    uint8_t NO_QUEEN[16] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 3, 3};
-    uint8_t HAS_QUEEN[16] = {4, 4, 5, 5, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7};
+    uint8_t NO_QUEEN[31]  = {0, 0, 0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5};
+    uint8_t HAS_QUEEN[31] = {6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8, 9, 9, 10, 10, 11, 11};
 
-    uint8_t halfKing[64] = {0, 0, 1, 2, 2, 1, 0, 0,
-                            3, 3, 4, 4, 4, 4, 3, 3,
-                            5, 5, 5, 5, 5, 5, 5, 5, 
-                            6, 6, 6, 6, 6, 6, 6, 6,  
-                            6, 6, 6, 6, 6, 6, 6, 6,  
-                            6, 6, 6, 6, 6, 6, 6, 6,
-                            6, 6, 6, 6, 6, 6, 6, 6,
-                            6, 6, 6, 6, 6, 6, 6, 6};
+    uint8_t halfKing[64] = {0, 1, 2, 3, 3, 2, 1, 0,
+                            0, 4, 5, 5, 5, 5, 4, 0,
+                            6, 6, 6, 6, 6, 6, 6, 6, 
+                            7, 7, 7, 7, 7, 7, 7, 7,  
+                            7, 7, 7, 7, 7, 7, 7, 7,   
+                            7, 7, 7, 7, 7, 7, 7, 7, 
+                            7, 7, 7, 7, 7, 7, 7, 7, 
+                            7, 7, 7, 7, 7, 7, 7, 7};
 public:
 
     NNCPP() {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 12; i++) {
             l2[i] = Layer::Linear<int8_t, 1536, 1>(false, scaleA, scaleS, Layer::INIT_XAVIAR, scaleO);
         }
 
-        for (int i = 0; i < 14; i++) {
+        for (int i = 0; i < 16; i++) {
             l1[i] = Layer::Linear<int16_t, 768, 768>(true, scaleA, scaleS, Layer::INIT_HE, 1.0f);
         }
     }
@@ -72,12 +72,12 @@ public:
             Layer::Concatenate::execute(whitepov, blackpov, catBuffer, 768, 768);
         }
 
-        bool hasQueen = (outBucketIndex & 16) != 0;
+        bool hasQueen = (outBucketIndex & 32) != 0;
         if (hasQueen) {
-            outBucketIndex = HAS_QUEEN[outBucketIndex & 15];
+            outBucketIndex = HAS_QUEEN[outBucketIndex & 31];
         }
         else {
-            outBucketIndex = NO_QUEEN[outBucketIndex & 15];
+            outBucketIndex = NO_QUEEN[outBucketIndex & 31];
         }
 
         relu.execute(catBuffer, l1ReluBuffer, scaleA);
@@ -87,11 +87,11 @@ public:
     }
 
     void LoadNetwork(std::istream& in) {
-        for (int i = 0; i < 14; i++) {
+        for (int i = 0; i < 16; i++) {
             l1[i].Load(in);
         }
             
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 12; i++) {
             l2[i].Load(in);
         }  
     }
