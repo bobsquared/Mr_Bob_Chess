@@ -214,6 +214,9 @@ int Search::qsearch(Board &b, ThreadData &td, int depth, int alpha, int beta, in
 
         // standing pat
         if (stand_pat >= beta) {
+            if (std::abs(stand_pat) < MATE_VALUE_MAX) {
+                stand_pat = (stand_pat + beta) / 2;
+            }
             return stand_pat;
         }
 
@@ -278,6 +281,9 @@ int Search::qsearch(Board &b, ThreadData &td, int depth, int alpha, int beta, in
                 bestMove = move;
                 alpha = score;
                 if (score >= beta) {
+                    if (std::abs(stand_pat) < MATE_VALUE_MAX) {
+                        stand_pat = (3 * stand_pat + beta) / 4;
+                    }
                     break;
                 }
             }
