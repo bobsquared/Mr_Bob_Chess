@@ -250,7 +250,15 @@ int Search::qsearch(Board &b, ThreadData &td, int depth, int alpha, int beta, in
                 if (seeEval >= beta && stand_pat > prevAlpha && numMoves > 0) {
                     return seeEval;
                 }
+
+                if (!(move & PROMOTION_FLAG) && seeEval < alpha - 200) {
+                    stand_pat = std::max(stand_pat, seeEval + 200);
+                    continue;
+                }
             }
+        }
+        else if (inCheck && numMoves > 0 && isQuietMove(move) && stand_pat > -MATE_VALUE_MAX) {
+            continue;
         }
 
         // Check legality
