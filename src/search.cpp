@@ -190,7 +190,7 @@ int Search::qsearch(Board &b, ThreadData &td, int depth, int alpha, int beta, in
     
     bool inCheck = BITBOARD::InCheck(b.state);
     int stand_pat = inCheck? -MATE_VALUE + ply : 0;
-    int rawEval = hashed? hashedBoard.staticScore : EVAL::evaluate(b);
+    int rawEval = inCheck? MATE_VALUE + 1 : (hashed? hashedBoard.staticScore : EVAL::evaluate(b));
     int staticEval = rawEval;
 
     if (!inCheck) {
