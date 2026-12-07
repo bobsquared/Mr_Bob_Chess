@@ -196,8 +196,7 @@ namespace MOVEPICK {
                     moveList.set_score_index(i, 1000000 + mvvlva[from][0]);
                 }
                 else {
-                    int see = BITBOARD::seeCapture(b.state, move);
-                    int score = see > 0? 1000000 : (see == 0? 900000 : 0);
+                    int score = mvvlva[from][to];
                     moveList.set_score_index(i, score + mvvlva[from][to]);
                 }
 
