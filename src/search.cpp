@@ -480,11 +480,16 @@ int Search::pvSearch(Board &b, ThreadData &td, int depth, int alpha, int beta, b
         // Probcut
         int probBeta = beta + probcutVal;
         if (depth > 6 && !(ttHit && hashedBoard.depth >= depth - 3 && hashedBoard.score < probBeta) && std::abs(beta) < MATE_VALUE_MAX) {
-            MoveList moveList;
             MOVE move;
 
             MovePickDataQS mpd = MovePickDataQS(ttMove);
             while (MOVEPICK::pick_move_qs(move, b, mpd, false)) {
+                int see = BITBOARD::seeCapture(b.state, move);
+
+                // Prune negative SEE
+                if (see < 0) {
+                    continue;
+                }
 
                 // Skip the move it is not legal
                 if (!BITBOARD::isLegal(b, move)) {
