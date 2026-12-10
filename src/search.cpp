@@ -227,7 +227,6 @@ int Search::qsearch(Board &b, ThreadData &td, int depth, int alpha, int beta, in
 
     MOVE move;
     MOVE bestMove = NULL_MOVE;
-    MoveList moveList;
     int numMoves = 0;
 
     MOVE prevMove = b.moveHistory.moves[b.moveHistory.count - 1].move;
@@ -665,6 +664,8 @@ int Search::pvSearch(Board &b, ThreadData &td, int depth, int alpha, int beta, b
             score = -pvSearch(b, td, newDepth - 1 - lmr, -alpha - 1, -alpha, true, ply + 1, true);
             if (score > alpha) {
                 if (lmr > 0) {
+                    newDepth += (score > ret + 40 + 2 * newDepth);
+                    newDepth -= lmr > 1 && (score < ret + 8);
                     score = -pvSearch(b, td, newDepth - 1, -alpha - 1, -alpha, true, ply + 1, !cutNode);
                 }
                 if (score > alpha && score < beta) {
