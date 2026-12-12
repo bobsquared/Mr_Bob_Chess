@@ -695,6 +695,10 @@ int Search::pvSearch(Board &b, ThreadData &td, int depth, int alpha, int beta, b
                     }
                     break;
                 }
+
+                if (depth > 2 && depth < 14 && std::abs(score) < MATE_VALUE_MAX) {
+                    depth--;
+                }
             }
         }
 
