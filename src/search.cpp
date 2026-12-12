@@ -651,7 +651,7 @@ int Search::pvSearch(Board &b, ThreadData &td, int depth, int alpha, int beta, b
             lmr -= isPv; // Don't reduce as much for PV nodes
             lmr -= (hist + (!isQuiet * historyLmrNoisyVal) + cmh + fuh) / historyLmrVal; // Increase/decrease depth based on histories
             lmr += isQuiet * (quietsSearched > (improving? 45 : 59)); //Adjust if very late move
-            lmr += cutNode;
+            lmr += 2 * cutNode;
 
             if (ttHit && !isCheck) {
                 if (TTFlag == UPPER_BOUND && hashedBoard.score >= rawEval
