@@ -496,7 +496,7 @@ int Search::pvSearch(Board &b, ThreadData &td, int depth, int alpha, int beta, b
                 }
 
                 BITBOARD::make_move(b, move);
-                int score = -qsearch(b, td, -1, -probBeta, -probBeta + 1, ply);
+                int score = -qsearch(b, td, -1, -probBeta, -probBeta + 1, ply + 1);
 
                 if (score >= probBeta) {
                     score = -pvSearch(b, td, depth - 4, -probBeta, -probBeta + 1, true, ply + 1, !cutNode);
@@ -605,13 +605,19 @@ int Search::pvSearch(Board &b, ThreadData &td, int depth, int alpha, int beta, b
                 isSingular = true;
                 extension = 1;
 
-                if (phase >= 255 && !isPv) {
-                    extension = 2;
-                }
+                if (!isPv) {
+                    if (phase >= 255) {
+                        extension = 2;
+                    }
 
-                if (!isPv && score < singVal - depth * 29 / 16 && extLevel <= 8) {
-                    extension++;
+                    if (score < singVal - depth * 29 / 16 && extLevel <= 8) {
+                        extension++;
+                    }
+                    else if (isQuiet && hashedBoard.score - rawEval > 120 + depth * 5 && extLevel <= 8) {
+                        extension++;
+                    }
                 }
+                
             }
             else if (singVal >= beta) {
                 TT::saveTTSecondary(posKey, td.searchStack[ply].singMove);
